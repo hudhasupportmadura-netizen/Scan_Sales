@@ -8,28 +8,42 @@
 :root{color-scheme:light dark;--bg:#f3f4f8;--card:#fff;--ink:#141a2e;--mut:#667089;--act:#d71920;--act2:#8f0f2b;--ok:#0f8a54;--no:#c0271d;--line:#e3e6ee}
 @media(prefers-color-scheme:dark){:root{--bg:#0e1220;--card:#1a2033;--ink:#eef1f8;--mut:#9ea7be;--ok:#48d597;--no:#ff877d;--line:#2a3249}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
-main{max-width:480px;margin:auto;padding:14px 14px 110px}
+main{max-width:480px;margin:auto;padding:14px}
+#app{height:calc(100dvh - 28px);display:flex;flex-direction:column}#app>*{flex:none}
+#app .isi{flex:1;min-height:0;overflow-y:auto}
+#app .hero{padding:8px 14px;margin-bottom:8px}#app .hero h1{font-size:1rem}#app #jumlah{font-size:1.8rem}
+#app .hero button{width:auto;margin:0;padding:4px 10px;background:#fff3;color:#fff;border:0;font-size:.8rem}
+#app button,#app .btn,#app input{padding:9px;margin-bottom:6px}
+.tab button[aria-pressed=true]{border-color:var(--act);color:var(--act);box-shadow:inset 0 -3px var(--act)}
 .hero{background:linear-gradient(135deg,var(--act),var(--act2));color:#fff;border-radius:20px;padding:18px 20px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
 h1{font-size:1.25rem;margin:0}.hero small{opacity:.85;display:block}
 #jumlah{font-size:2.6rem;font-weight:800;line-height:1;text-align:center}
 input,button,.btn{font:inherit;width:100%;padding:14px;border-radius:14px;border:1px solid var(--line);margin-bottom:10px;background:var(--card);color:var(--ink)}
 button,.btn{display:block;text-align:center;font-weight:600}
 #login,#kamera,#simpan{background:var(--act);color:#fff;border:0}button:disabled{opacity:.45}
-#area{position:relative;aspect-ratio:4/3;margin-bottom:10px;border-radius:20px;overflow:hidden;background:#000}
+#area{position:relative;height:200px;margin-bottom:8px;border-radius:16px;overflow:hidden;background:#000}
 video{width:100%;height:100%;object-fit:cover;display:block}
-#kotak{position:absolute;left:5%;right:5%;top:40%;height:20%;border:3px solid #fff;border-radius:12px;box-shadow:0 0 0 999px #0009;overflow:hidden}
+#kotak{position:absolute;left:5%;right:5%;top:33%;height:34%;border:3px solid #fff;border-radius:12px;box-shadow:0 0 0 999px #0009;overflow:hidden}
 #kotak::after{content:"";position:absolute;left:0;right:0;height:2px;background:#ff3b45;box-shadow:0 0 10px #ff3b45;animation:sapu 1.2s ease-in-out infinite alternate}
 @keyframes sapu{from{top:5%}to{top:92%}}
 #area.kena #kotak{border-color:#2ee58b;background:#2ee58b55}
 .baris{display:flex;gap:10px}.baris>*{flex:1}
 ul{list-style:none;padding:0;margin:6px 0}
-li{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--ok);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+li{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:8px;padding:4px 10px;margin-bottom:4px}
 li.sudah,li.tidak_ada{border-left-color:var(--no)}li div{flex:1}
-li b{font-size:1.2rem;font-variant-numeric:tabular-nums}li small{display:block;color:var(--mut)}
-li button{width:auto;margin:0;padding:6px 12px;color:var(--no)}
-#simpan{position:fixed;bottom:12px;left:14px;right:14px;width:auto;max-width:452px;margin:auto;padding:16px;box-shadow:0 8px 24px #0004}
-#pesan{text-align:center;color:var(--mut);min-height:1.45em;margin:4px 0 8px}
+li b{font-size:.95rem;font-variant-numeric:tabular-nums}li small{display:block;color:var(--mut);font-size:.72rem;line-height:1.2}
+#app li button{width:auto;margin:0;padding:2px 8px;font-size:.75rem;color:var(--no)}
+#app #simpan{padding:13px;margin:6px 0 0}
+#pesan{text-align:center;color:var(--mut);min-height:1.3em;margin:0;font-size:.85rem}
 [hidden]{display:none!important}
+:root{color-scheme:dark;--bg:#141416;--card:#202126eb;--ink:#f4f5f8;--mut:#b4b9c8;--ok:#48d597;--no:#ff877d;--line:#ffffff24}
+body{min-height:100dvh;background:#141416}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27360%27%20height%3D%27360%27%20fill%3D%27none%27%20stroke%3D%27%23fff%27%20stroke-opacity%3D%27.17%27%20stroke-width%3D%271.3%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M-12-8H12V8H-12ZM-12-8L0%202L12-8%27%20transform%3D%27translate%2831%2025%29%20rotate%2815%29%27/%3E%3Ccircle%20cx%3D%274%27%20cy%3D%277%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M-11-6H7V6C7%2013-11%2013-11%206ZM7-3C14-3%2014%206%207%205M-6-14V-10M1-14V-10%27%20transform%3D%27translate%2838%2084%29%20rotate%2811%29%27/%3E%3Ccircle%20cx%3D%274%27%20cy%3D%2774%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M0-11a11%2011%200%201%200%20.1%200M0-4a4%204%200%201%200%20.1%200M0-15V-11M0%2011V15M-15%200H-11M11%200H15%27%20transform%3D%27translate%2827%20142%29%20rotate%28-24%29%27/%3E%3Ccircle%20cx%3D%2710%27%20cy%3D%27132%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M0-14C9-14%2012-6%208%201L3%208H-3L-8%201C-12-6-9-14%200-14ZM-3%2011H3V15H-3Z%27%20transform%3D%27translate%2823%20208%29%20rotate%28-24%29%27/%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%27192%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M-12%2012L-8%203L7-12L12-7L-3%208ZM4-9L9-4%27%20transform%3D%27translate%2822%20279%29%20rotate%28-20%29%27/%3E%3Ccircle%20cx%3D%277%27%20cy%3D%27246%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M-8-13H8V13H-8ZM-3%209H3%27%20transform%3D%27translate%2839%20339%29%20rotate%2815%29%27/%3E%3Ccircle%20cx%3D%274%27%20cy%3D%27309%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M0-12L3-4L12-3L5%202L7%2011L0%206L-7%2011L-5%202L-12-3L-3-4Z%27%20transform%3D%27translate%2882%2038%29%20rotate%28-18%29%27/%3E%3Ccircle%20cx%3D%2768%27%20cy%3D%2712%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M0-14C9-14%2012-6%208%201L3%208H-3L-8%201C-12-6-9-14%200-14ZM-3%2011H3V15H-3Z%27%20transform%3D%27translate%2885%2098%29%20rotate%28-20%29%27/%3E%3Ccircle%20cx%3D%2768%27%20cy%3D%2774%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M-13-2L13-12L5%2012L0%203ZM0%203L13-12%27%20transform%3D%27translate%2886%20144%29%20rotate%28-11%29%27/%3E%3Ccircle%20cx%3D%2769%27%20cy%3D%27127%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M-11-6H7V6C7%2013-11%2013-11%206ZM7-3C14-3%2014%206%207%205M-6-14V-10M1-14V-10%27%20transform%3D%27translate%2898%20203%29%20rotate%28-28%29%27/%3E%3Ccircle%20cx%3D%2767%27%20cy%3D%27193%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M-8-13H8V13H-8ZM-3%209H3%27%20transform%3D%27translate%2898%20274%29%20rotate%285%29%27/%3E%3Ccircle%20cx%3D%2771%27%20cy%3D%27253%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M0-12L3-4L12-3L5%202L7%2011L0%206L-7%2011L-5%202L-12-3L-3-4Z%27%20transform%3D%27translate%2892%20330%29%20rotate%28-4%29%27/%3E%3Ccircle%20cx%3D%2766%27%20cy%3D%27309%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M0%2010C-18-2-8-16%200-6C8-16%2018-2%200%2010Z%27%20transform%3D%27translate%28143%2039%29%20rotate%283%29%27/%3E%3Ccircle%20cx%3D%27132%27%20cy%3D%2713%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M-8-13H8V13H-8ZM-3%209H3%27%20transform%3D%27translate%28151%2095%29%20rotate%281%29%27/%3E%3Ccircle%20cx%3D%27125%27%20cy%3D%2767%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M0-11a11%2011%200%201%200%20.1%200M0-4a4%204%200%201%200%20.1%200M0-15V-11M0%2011V15M-15%200H-11M11%200H15%27%20transform%3D%27translate%28157%20154%29%20rotate%28-14%29%27/%3E%3Ccircle%20cx%3D%27129%27%20cy%3D%27128%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M0-12L3-4L12-3L5%202L7%2011L0%206L-7%2011L-5%202L-12-3L-3-4Z%27%20transform%3D%27translate%28156%20214%29%20rotate%28-30%29%27/%3E%3Ccircle%20cx%3D%27125%27%20cy%3D%27194%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M0-14C7-7%207%204%204%209H-4C-7%204-7-7%200-14ZM-4%204L-9%2012L-4%209M4%204L9%2012L4%209M0-5a3%203%200%201%200%20.1%200%27%20transform%3D%27translate%28159%20271%29%20rotate%288%29%27/%3E%3Ccircle%20cx%3D%27129%27%20cy%3D%27253%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M0-14C9-14%2012-6%208%201L3%208H-3L-8%201C-12-6-9-14%200-14ZM-3%2011H3V15H-3Z%27%20transform%3D%27translate%28159%20335%29%20rotate%28-27%29%27/%3E%3Ccircle%20cx%3D%27125%27%20cy%3D%27310%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M-13-2L13-12L5%2012L0%203ZM0%203L13-12%27%20transform%3D%27translate%28216%2023%29%20rotate%28-28%29%27/%3E%3Ccircle%20cx%3D%27188%27%20cy%3D%2713%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M-13-2L13-12L5%2012L0%203ZM0%203L13-12%27%20transform%3D%27translate%28210%2093%29%20rotate%289%29%27/%3E%3Ccircle%20cx%3D%27184%27%20cy%3D%2773%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M-13-2L13-12L5%2012L0%203ZM0%203L13-12%27%20transform%3D%27translate%28212%20146%29%20rotate%28-21%29%27/%3E%3Ccircle%20cx%3D%27191%27%20cy%3D%27126%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M-13-2L13-12L5%2012L0%203ZM0%203L13-12%27%20transform%3D%27translate%28207%20210%29%20rotate%28-19%29%27/%3E%3Ccircle%20cx%3D%27187%27%20cy%3D%27192%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M-13-2L13-12L5%2012L0%203ZM0%203L13-12%27%20transform%3D%27translate%28213%20276%29%20rotate%28-25%29%27/%3E%3Ccircle%20cx%3D%27186%27%20cy%3D%27253%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M-13-2L13-12L5%2012L0%203ZM0%203L13-12%27%20transform%3D%27translate%28213%20338%29%20rotate%280%29%27/%3E%3Ccircle%20cx%3D%27186%27%20cy%3D%27312%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M0-14C7-7%207%204%204%209H-4C-7%204-7-7%200-14ZM-4%204L-9%2012L-4%209M4%204L9%2012L4%209M0-5a3%203%200%201%200%20.1%200%27%20transform%3D%27translate%28278%2029%29%20rotate%2818%29%27/%3E%3Ccircle%20cx%3D%27249%27%20cy%3D%2712%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M0-12L3-4L12-3L5%202L7%2011L0%206L-7%2011L-5%202L-12-3L-3-4Z%27%20transform%3D%27translate%28268%2085%29%20rotate%28-25%29%27/%3E%3Ccircle%20cx%3D%27246%27%20cy%3D%2768%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M0-11a11%2011%200%201%200%20.1%200M0-4a4%204%200%201%200%20.1%200M0-15V-11M0%2011V15M-15%200H-11M11%200H15%27%20transform%3D%27translate%28268%20148%29%20rotate%28-34%29%27/%3E%3Ccircle%20cx%3D%27251%27%20cy%3D%27128%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M-8-13H8V13H-8ZM-3%209H3%27%20transform%3D%27translate%28269%20210%29%20rotate%28-35%29%27/%3E%3Ccircle%20cx%3D%27246%27%20cy%3D%27192%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M0%2010C-18-2-8-16%200-6C8-16%2018-2%200%2010Z%27%20transform%3D%27translate%28278%20272%29%20rotate%285%29%27/%3E%3Ccircle%20cx%3D%27246%27%20cy%3D%27254%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M-11-6H7V6C7%2013-11%2013-11%206ZM7-3C14-3%2014%206%207%205M-6-14V-10M1-14V-10%27%20transform%3D%27translate%28262%20335%29%20rotate%2815%29%27/%3E%3Ccircle%20cx%3D%27250%27%20cy%3D%27312%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M-8-13H8V13H-8ZM-3%209H3%27%20transform%3D%27translate%28333%2024%29%20rotate%2826%29%27/%3E%3Ccircle%20cx%3D%27310%27%20cy%3D%276%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M-11-6H7V6C7%2013-11%2013-11%206ZM7-3C14-3%2014%206%207%205M-6-14V-10M1-14V-10%27%20transform%3D%27translate%28327%2083%29%20rotate%28-9%29%27/%3E%3Ccircle%20cx%3D%27311%27%20cy%3D%2768%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M-13-2L13-12L5%2012L0%203ZM0%203L13-12%27%20transform%3D%27translate%28324%20151%29%20rotate%28-29%29%27/%3E%3Ccircle%20cx%3D%27305%27%20cy%3D%27126%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M0-14C9-14%2012-6%208%201L3%208H-3L-8%201C-12-6-9-14%200-14ZM-3%2011H3V15H-3Z%27%20transform%3D%27translate%28339%20205%29%20rotate%2833%29%27/%3E%3Ccircle%20cx%3D%27305%27%20cy%3D%27191%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M0-12L3-4L12-3L5%202L7%2011L0%206L-7%2011L-5%202L-12-3L-3-4Z%27%20transform%3D%27translate%28321%20263%29%20rotate%28-9%29%27/%3E%3Ccircle%20cx%3D%27310%27%20cy%3D%27248%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M-8-13H8V13H-8ZM-3%209H3%27%20transform%3D%27translate%28329%20332%29%20rotate%2811%29%27/%3E%3Ccircle%20cx%3D%27311%27%20cy%3D%27307%27%20r%3D%272%27/%3E%3C/svg%3E")}
+body{background:transparent}html{background:#141416}
+.hero,#app .hero{background:linear-gradient(120deg,#e1232a 0%,#a3123a 55%,#1763b8 100%);box-shadow:0 8px 22px #0007;gap:10px}
+.hero>div:nth-of-type(1){flex:1}
+#masuk .hero{flex-direction:column;text-align:center;padding:24px}
+#login,#kamera,#simpan{background:linear-gradient(90deg,#e1232a,#b3163a)}
 </style>
 </head>
 <body>
@@ -41,18 +55,27 @@ li button{width:auto;margin:0;padding:6px 12px;color:var(--no)}
   <button id="login">Masuk</button>
 </section>
 <section id="app" hidden>
-  <div class="hero"><div><h1 id="halo"></h1><small>Produk di daftar scan</small></div><div id="jumlah">0</div></div>
+  <div class="hero"><div><h1 id="halo"></h1><button id="keluar">Keluar</button></div><div id="jumlah">0</div></div>
   <div id="area" hidden><video id="video" playsinline muted></video><div id="kotak"></div></div>
-  <button id="kamera">Mulai scan</button>
   <div class="baris">
+    <button id="kamera">Mulai scan</button>
     <button id="senter" hidden>Senter</button>
-    <label class="btn">Foto nomor<input id="foto" type="file" accept="image/*" capture="environment" hidden></label>
+    <label class="btn">Foto<input id="foto" type="file" accept="image/*" capture="environment" hidden></label>
   </div>
-  <input id="manual" inputmode="numeric" placeholder="Ketik nomor lalu tekan Enter">
-  <ul id="daftar"></ul>
+  <div class="baris tab"><button data-tab="scan" aria-pressed="true">Daftar scan</button><button data-tab="riwayat">Riwayat</button><button data-tab="ketik">Manual</button></div>
+  <p id="pesan" role="status"></p>
+  <div class="isi" id="t-scan"><ul id="daftar"></ul><button id="kosongkan" hidden>Kosongkan daftar</button></div>
+  <div class="isi" id="t-riwayat" hidden><input id="cari" inputmode="numeric" placeholder="Cari nomor"><ul id="riwayat"></ul></div>
+  <div class="isi" id="t-ketik" hidden>
+    <input id="manual" inputmode="numeric" placeholder="Satu nomor, lalu tekan Enter">
+    <p>Nomor berurutan:</p>
+    <input id="dari" inputmode="numeric" placeholder="Dari, mis. 082113788601">
+    <input id="sampai" inputmode="numeric" placeholder="Sampai, mis. 082113788650 atau 650">
+    <button id="rentang">Tambahkan rentang</button>
+  </div>
   <button id="simpan" disabled>Simpan</button>
 </section>
-<p id="pesan" role="status"></p>
+<p id="info" role="status"></p>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
 <script>
@@ -61,7 +84,10 @@ const API = 'https://script.google.com/macros/s/AKfycbx9_iIzhezaO4jDJCaJJaN6TcOk
 const $ = id => document.getElementById(id);
 const dibaca = new Set(), items = new Map();
 let akun, stream, sibuk = false, pekerja, bunyi, sebelumnya = [], stok, yakin = 0;
-const pesan = t => $('pesan').textContent = t;
+const pesan = t => $($('app').hidden ? 'info' : 'pesan').textContent = t;
+const baca_hp = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+const tulis_hp = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const nomorHp = t => t.replace(/\D/g, '').replace(/^(62|0)/, '');
 
 async function api(action, codes) {
   const res = await fetch(API, {method:'POST', body:JSON.stringify({action, codes, ...akun})});
@@ -85,9 +111,32 @@ function gambar() {
   }));
   const n = [...items.values()].filter(i => i.status === 'siap').length;
   $('jumlah').textContent = n;
+  $('kosongkan').hidden = !items.size;
+  if (akun) tulis_hp('daftar_' + akun.id, [...items.values()]);
+  gambarRiwayat();
   $('simpan').disabled = !n; $('simpan').textContent = n ? `Simpan ${n} produk` : 'Simpan';
 }
 const kunci = it => it.nomor ? it.jenis + it.nomor : it.code;
+// Riwayat diambil dari data penjualan di Sheet
+function gambarRiwayat() {
+  const q = nomorHp($('cari').value), semua = new Set();
+  stok?.forEach(it => { if (it.oleh && it.oleh === akun?.nama) semua.add(it); });
+  const cocok = [...semua].filter(it => it.nomor.includes(q));
+  const judul = document.createElement('p'); judul.textContent = `${semua.size} nomor sudah tersimpan`;
+  $('riwayat').replaceChildren(judul, ...cocok.map(it => {
+    const li = document.createElement('li'), d = document.createElement('div'), b = document.createElement('b'), s = document.createElement('small');
+    b.textContent = '0' + it.nomor; s.textContent = `${it.jenis}, ${it.waktu}`; d.append(b, s); li.append(d); return li;
+  }));
+}
+// "650" sebagai akhir berarti mengganti 3 digit terakhir nomor awal
+function deret(dari, sampai) {
+  const a = nomorHp(dari); let b = sampai.replace(/\D/g, '');
+  b = b.length < 7 ? a.slice(0, a.length - b.length) + b : nomorHp(b);
+  const n = Number(b) - Number(a) + 1;
+  if (a.length < 9 || a.length !== b.length || !(n >= 1)) throw new Error('Periksa nomor awal dan akhir.');
+  if (n > 500) throw new Error('Maksimal 500 nomor sekali tambah.');
+  return Array.from({length: n}, (_, i) => String(Number(a) + i));
+}
 // Daftar nomor disimpan di HP supaya pencocokan langsung
 async function muat() {
   try {
@@ -97,7 +146,11 @@ async function muat() {
       peta.set(nomor, it); if (seri) peta.set(seri, it);
     });
     stok = peta;
-  } catch (e) { stok = null; pesan('Mode lambat: Code.gs belum diperbarui atau internet putus.'); }
+  } catch (e) {
+    if (e.message.includes('PIN')) return keluar();
+    stok = null; pesan('Mode lambat: internet putus atau server bermasalah.');
+  }
+  gambar();
 }
 function tandaBunyi() {
   $('area').classList.add('kena'); setTimeout(() => $('area').classList.remove('kena'), 350);
@@ -152,7 +205,7 @@ async function putar() {
     try {
       // potong persis bagian video yang ada di dalam kotak
       const k = Math.max(a.clientWidth / v.videoWidth, a.clientHeight / v.videoHeight);
-      const sw = a.clientWidth / k * .9, sh = a.clientHeight / k * .2;
+      const sw = a.clientWidth / k * .9, sh = a.clientHeight / k * .34;
       const nomor = await baca(v, (v.videoWidth - sw) / 2, (v.videoHeight - sh) / 2, sw, sh, 700, '7');
       // langsung diterima jika ada di database dan bacaannya jelas; selain itu harus terbaca dua kali
       const pasti = nomor.filter(n => sebelumnya.includes(n) || (yakin >= 80 && stok?.has(n.slice(1))));
@@ -165,13 +218,47 @@ async function putar() {
 }
 function matikan() { stream?.getTracks().forEach(t => t.stop()); stream = null; $('area').hidden = true; $('senter').hidden = true; sebelumnya = []; $('kamera').textContent = 'Mulai scan'; }
 
+async function masuk() {
+  $('halo').textContent = 'Halo, ' + akun.nama; $('masuk').hidden = true; $('app').hidden = false; $('info').textContent = '';
+  (baca_hp('daftar_' + akun.id) || []).forEach(it => { items.set(kunci(it), it); dibaca.add(it.code); });
+  gambar(); pesan('Memuat daftar nomor...');
+  siapkanOcr().catch(() => {});
+  await muat();
+  if (!stok) return;
+  // status daftar lama disesuaikan dengan data terbaru
+  items.forEach((it, k) => { const baru = stok.get(it.nomor); if (baru) items.set(k, {...baru, code: it.code}); });
+  gambar(); pesan('');
+}
+function keluar() {
+  matikan(); tulis_hp('sesi', null); akun = stok = null; items.clear(); dibaca.clear();
+  $('app').hidden = true; $('masuk').hidden = false; $('pin').value = ''; pesan('Silakan masuk.');
+}
 $('login').onclick = async () => {
-  akun = {id:$('uid').value.trim(), pin:$('pin').value.trim()};
+  akun = {id:$('uid').value.trim().toUpperCase(), pin:$('pin').value.trim()};
   $('login').disabled = true; pesan('Memeriksa...');
-  try { const r = await api('login'); $('halo').textContent = 'Halo, ' + r.nama; $('masuk').hidden = true; $('app').hidden = false; pesan('Memuat daftar nomor...');
-    siapkanOcr().catch(() => {}); await muat(); if (stok) pesan(''); }
+  try { akun.nama = (await api('login')).nama; akun.sampai = Date.now() + 24*60*60*1000; tulis_hp('sesi', akun); masuk(); }
   catch (e) { pesan(e.message); }
   $('login').disabled = false;
+};
+$('keluar').onclick = keluar;
+$('kosongkan').onclick = () => { if (confirm('Kosongkan daftar yang belum disimpan?')) { items.clear(); dibaca.clear(); gambar(); } };
+$('cari').oninput = gambarRiwayat;
+document.querySelectorAll('[data-tab]').forEach(t => t.onclick = () => {
+  document.querySelectorAll('[data-tab]').forEach(x => { x.setAttribute('aria-pressed', x === t); $('t-' + x.dataset.tab).hidden = x !== t; });
+  if (t.dataset.tab === 'ketik') matikan();
+});
+$('rentang').onclick = () => {
+  if (!stok) return pesan('Daftar nomor belum dimuat. Cek internet lalu muat ulang.');
+  try {
+    let tambah = 0, sudah = 0, asing = 0;
+    deret($('dari').value, $('sampai').value).forEach(n => {
+      const it = stok.get(n);
+      if (!it) return asing++;
+      if (it.status === 'sudah') return sudah++;
+      items.set(kunci(it), {...it, code: n}); dibaca.add(n); tambah++;
+    });
+    gambar(); pesan(`Ditambahkan ${tambah}, sudah terjual ${sudah}, tidak ada ${asing}.`);
+  } catch (e) { pesan(e.message); }
 };
 $('kamera').onclick = async () => {
   if (stream) return matikan();
@@ -200,17 +287,27 @@ let nyala = false;
 $('senter').onclick = () => { nyala = !nyala; stream?.getVideoTracks()[0].applyConstraints({advanced:[{torch:nyala}]}); };
 $('manual').onkeydown = e => { if (e.key === 'Enter') { const v = e.target.value.trim(); dibaca.delete(v); cek([v], true); e.target.value = ''; } };
 $('simpan').onclick = async () => {
+  if (Date.now() > akun.sampai) return keluar();
   const siap = [...items.values()].filter(i => i.status === 'siap');
   $('simpan').disabled = true; pesan('Menyimpan...');
   try {
     // server menerima maksimal 100 nomor sekali kirim
-    for (let i = 0; i < siap.length; i += 100)
-      (await api('save', siap.slice(i, i + 100).map(x => x.code))).items.forEach(it => items.set(kunci(it), it));
-    pesan('Selesai disimpan.'); muat();
+    for (let i = 0; i < siap.length; i += 100) {
+      (await api('save', siap.slice(i, i + 100).map(x => x.code))).items.forEach(it => {
+        if (it.status !== 'tersimpan') return items.set(kunci(it), it);
+        items.delete(kunci(it)); dibaca.delete(it.code);
+        const s = stok?.get(it.nomor);
+        if (s) Object.assign(s, {status: 'sudah', oleh: akun.nama, waktu: new Date().toLocaleString('id-ID')});
+      });
+      gambar();
+    }
+    pesan('Selesai disimpan. Lihat di tab Riwayat.'); muat();
   }
   catch (e) { pesan('Gagal simpan, coba lagi: ' + e.message); }
   gambar();
 };
+const sesi = baca_hp('sesi');
+if (sesi && sesi.sampai > Date.now()) { akun = sesi; masuk(); }
 </script>
 </body>
 </html>
