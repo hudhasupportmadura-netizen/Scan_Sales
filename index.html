@@ -45,6 +45,9 @@ body{background:transparent}html{background:#141416}
 #masuk .hero{flex-direction:column;text-align:center;padding:24px}
 #login,#kamera,#simpan{background:linear-gradient(90deg,#e1232a,#b3163a)}
 #area.banyak{height:300px}#area.banyak #kotak{top:7%;height:86%}
+#pilih{position:relative}#saran{position:absolute;left:0;right:0;top:100%;z-index:20;max-height:45vh;overflow-y:auto;background:#24262d;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px #000a}
+#app #saran button{margin:0;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none}
+#saran p{margin:10px 12px}#outlet.terpilih{border-color:var(--ok);color:var(--ok);font-weight:600}
 </style>
 </head>
 <body>
@@ -57,6 +60,7 @@ body{background:transparent}html{background:#141416}
 </section>
 <section id="app" hidden>
   <div class="hero"><div><h1 id="halo"></h1><button id="keluar">Keluar</button></div><div id="jumlah">0</div></div>
+  <div id="pilih"><input id="outlet" placeholder="Pilih outlet: ketik ID atau nama" autocomplete="off"><div id="saran" hidden></div></div>
   <div id="area" hidden><video id="video" playsinline muted></video><div id="kotak"></div></div>
   <div class="baris">
     <button id="kamera">Mulai scan</button>
@@ -85,14 +89,14 @@ body{background:transparent}html{background:#141416}
 const API = 'https://script.google.com/macros/s/AKfycbx9_iIzhezaO4jDJCaJJaN6TcOk6_T3H5QTxzi6ywpvdk13knx2pLKXHHhtv_mis3HZ/exec';
 const $ = id => document.getElementById(id);
 const dibaca = new Set(), items = new Map();
-let akun, stream, sibuk = false, pekerja, bunyi, sebelumnya = [], stok, yakin = 0;
+let akun, stream, sibuk = false, pekerja, bunyi, daftarOutlet = [], outlet = null, sebelumnya = [], stok, yakin = 0;
 const pesan = t => $($('app').hidden ? 'info' : 'pesan').textContent = t;
 const baca_hp = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const tulis_hp = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 const nomorHp = t => t.replace(/\D/g, '').replace(/^(62|0)/, '');
 
-async function api(action, codes) {
-  const res = await fetch(API, {method:'POST', body:JSON.stringify({action, codes, ...akun})});
+async function api(action, codes, lain) {
+  const res = await fetch(API, {method:'POST', body:JSON.stringify({action, codes, ...akun, ...lain})});
   const out = await res.json();
   if (!out.ok) throw new Error(out.error);
   return out;
@@ -116,7 +120,7 @@ function gambar() {
   $('kosongkan').hidden = !items.size;
   if (akun) tulis_hp('daftar_' + akun.id, [...items.values()]);
   gambarRiwayat();
-  $('simpan').disabled = !n; $('simpan').textContent = n ? `Simpan ${n} produk` : 'Simpan';
+  $('simpan').disabled = !n || !outlet; $('simpan').textContent = !n ? 'Simpan' : outlet ? `Simpan ${n} produk ke ${outlet[1]}` : 'Pilih outlet dulu';
 }
 const kunci = it => it.nomor ? it.jenis + it.nomor : it.code;
 // Riwayat diambil dari data penjualan di Sheet
@@ -127,7 +131,7 @@ function gambarRiwayat() {
   const judul = document.createElement('p'); judul.textContent = `${semua.size} nomor sudah tersimpan`;
   $('riwayat').replaceChildren(judul, ...cocok.map(it => {
     const li = document.createElement('li'), d = document.createElement('div'), b = document.createElement('b'), s = document.createElement('small');
-    b.textContent = '0' + it.nomor; s.textContent = `${it.jenis}, ${it.waktu}`; d.append(b, s); li.append(d); return li;
+    b.textContent = '0' + it.nomor; s.textContent = [it.tujuan, it.jenis, it.waktu].filter(Boolean).join(', '); d.append(b, s); li.append(d); return li;
   }));
 }
 // "650" sebagai akhir berarti mengganti 3 digit terakhir nomor awal
@@ -143,16 +147,36 @@ function deret(dari, sampai) {
 async function muat() {
   try {
     const peta = new Map();
-    (await api('daftar')).daftar.forEach(([nomor, seri, jenis, paket, oleh, waktu]) => {
-      const it = {nomor, seri, jenis, paket, oleh, waktu, status: oleh ? 'sudah' : 'siap'};
+    const jawab = await api('daftar');
+    daftarOutlet = jawab.outlet || [];
+    (jawab.daftar).forEach(([nomor, seri, jenis, paket, oleh, waktu, tujuan]) => {
+      const it = {nomor, seri, jenis, paket, oleh, waktu, tujuan, status: oleh ? 'sudah' : 'siap'};
       peta.set(nomor, it); if (seri) peta.set(seri, it);
     });
     stok = peta;
+    const simpanan = outlet || baca_hp('outlet_' + akun.id);
+    pilihOutlet(daftarOutlet.find(o => o[0] === simpanan?.[0]) || null);
   } catch (e) {
     if (e.message.includes('PIN')) return keluar();
     stok = null; pesan('Mode lambat: internet putus atau server bermasalah.');
   }
   gambar();
+}
+function pilihOutlet(o) {
+  outlet = o; $('outlet').value = o ? `${o[0]} - ${o[1]}` : '';
+  $('outlet').classList.toggle('terpilih', !!o); $('saran').hidden = true;
+  if (akun) tulis_hp('outlet_' + akun.id, o);
+  gambar();
+}
+function saranOutlet() {
+  const q = outlet ? '' : $('outlet').value.trim().toLowerCase();
+  const cocok = daftarOutlet.filter(o => `${o[0]} ${o[1]}`.toLowerCase().includes(q));
+  $('saran').replaceChildren(...cocok.map(o => {
+    const b = document.createElement('button'); b.textContent = `${o[0]} - ${o[1]}`;
+    b.onclick = () => { pilihOutlet(o); $('outlet').blur(); }; return b;
+  }));
+  if (!cocok.length) { const p = document.createElement('p'); p.textContent = 'Outlet tidak ditemukan di daftar Anda.'; $('saran').append(p); }
+  $('saran').hidden = false;
 }
 function tandaBunyi() {
   $('area').classList.add('kena'); setTimeout(() => $('area').classList.remove('kena'), 350);
@@ -233,7 +257,7 @@ async function masuk() {
   gambar(); pesan('');
 }
 function keluar() {
-  matikan(); tulis_hp('sesi', null); akun = stok = null; items.clear(); dibaca.clear();
+  matikan(); tulis_hp('sesi', null); akun = stok = outlet = null; daftarOutlet = []; $('outlet').value = ''; $('outlet').classList.remove('terpilih'); items.clear(); dibaca.clear();
   $('app').hidden = true; $('masuk').hidden = false; $('pin').value = ''; pesan('Silakan masuk.');
 }
 $('login').onclick = async () => {
@@ -288,6 +312,9 @@ $('foto').onchange = async e => {
 };
 let nyala = false;
 $('senter').onclick = () => { nyala = !nyala; stream?.getVideoTracks()[0].applyConstraints({advanced:[{torch:nyala}]}); };
+$('outlet').onfocus = () => { if (outlet) $('outlet').select(); saranOutlet(); };
+$('outlet').oninput = () => { if (outlet) { outlet = null; tulis_hp('outlet_' + akun.id, null); $('outlet').classList.remove('terpilih'); gambar(); } saranOutlet(); };
+document.addEventListener('click', e => { if (!$('pilih').contains(e.target)) $('saran').hidden = true; });
 $('mode').onclick = () => {
   const banyak = $('area').classList.toggle('banyak');
   $('mode').textContent = banyak ? 'Banyak' : '1 nomor'; sebelumnya = [];
@@ -296,20 +323,23 @@ $('mode').onclick = () => {
 $('manual').onkeydown = e => { if (e.key === 'Enter') { const v = e.target.value.trim(); dibaca.delete(v); cek([v], true); e.target.value = ''; } };
 $('simpan').onclick = async () => {
   if (Date.now() > akun.sampai) return keluar();
+  if (!outlet) return pesan('Pilih outlet dulu.');
+  const tujuan = outlet;
   const siap = [...items.values()].filter(i => i.status === 'siap');
   $('simpan').disabled = true; pesan('Menyimpan...');
   try {
     // server menerima maksimal 100 nomor sekali kirim
     for (let i = 0; i < siap.length; i += 100) {
-      (await api('save', siap.slice(i, i + 100).map(x => x.code))).items.forEach(it => {
+      (await api('save', siap.slice(i, i + 100).map(x => x.code), {outlet: tujuan[0]})).items.forEach(it => {
         if (it.status !== 'tersimpan') return items.set(kunci(it), it);
         items.delete(kunci(it)); dibaca.delete(it.code);
         const s = stok?.get(it.nomor);
-        if (s) Object.assign(s, {status: 'sudah', oleh: akun.nama, waktu: new Date().toLocaleString('id-ID')});
+        if (s) Object.assign(s, {status: 'sudah', oleh: akun.nama, tujuan: tujuan[1], waktu: new Date().toLocaleString('id-ID')});
       });
       gambar();
     }
-    pesan('Selesai disimpan. Lihat di tab Riwayat.'); muat();
+    // outlet dikosongkan supaya daftar berikutnya tidak salah outlet
+    pilihOutlet(null); pesan(`Tersimpan untuk ${tujuan[1]}. Lihat di tab Riwayat.`); muat();
   }
   catch (e) { pesan('Gagal simpan, coba lagi: ' + e.message); }
   gambar();
