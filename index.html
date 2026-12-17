@@ -44,6 +44,7 @@ body{background:transparent}html{background:#141416}
 .hero>div:nth-of-type(1){flex:1}
 #masuk .hero{flex-direction:column;text-align:center;padding:24px}
 #login,#kamera,#simpan{background:linear-gradient(90deg,#e1232a,#b3163a)}
+#area.banyak{height:300px}#area.banyak #kotak{top:7%;height:86%}
 </style>
 </head>
 <body>
@@ -59,6 +60,7 @@ body{background:transparent}html{background:#141416}
   <div id="area" hidden><video id="video" playsinline muted></video><div id="kotak"></div></div>
   <div class="baris">
     <button id="kamera">Mulai scan</button>
+    <button id="mode">1 nomor</button>
     <button id="senter" hidden>Senter</button>
     <label class="btn">Foto<input id="foto" type="file" accept="image/*" capture="environment" hidden></label>
   </div>
@@ -204,9 +206,10 @@ async function putar() {
     sibuk = true;
     try {
       // potong persis bagian video yang ada di dalam kotak
+      const banyak = a.classList.contains('banyak');
       const k = Math.max(a.clientWidth / v.videoWidth, a.clientHeight / v.videoHeight);
-      const sw = a.clientWidth / k * .9, sh = a.clientHeight / k * .34;
-      const nomor = await baca(v, (v.videoWidth - sw) / 2, (v.videoHeight - sh) / 2, sw, sh, 700, '7');
+      const sw = a.clientWidth / k * .9, sh = a.clientHeight / k * (banyak ? .86 : .34);
+      const nomor = await baca(v, (v.videoWidth - sw) / 2, (v.videoHeight - sh) / 2, sw, sh, banyak ? 1400 : 700, banyak ? '11' : '7');
       // langsung diterima jika ada di database dan bacaannya jelas; selain itu harus terbaca dua kali
       const pasti = nomor.filter(n => sebelumnya.includes(n) || (yakin >= 80 && stok?.has(n.slice(1))));
       sebelumnya = nomor;
@@ -285,6 +288,11 @@ $('foto').onchange = async e => {
 };
 let nyala = false;
 $('senter').onclick = () => { nyala = !nyala; stream?.getVideoTracks()[0].applyConstraints({advanced:[{torch:nyala}]}); };
+$('mode').onclick = () => {
+  const banyak = $('area').classList.toggle('banyak');
+  $('mode').textContent = banyak ? 'Banyak' : '1 nomor'; sebelumnya = [];
+  pesan(banyak ? 'Masukkan beberapa nomor ke dalam kotak, tahan sebentar.' : '');
+};
 $('manual').onkeydown = e => { if (e.key === 'Enter') { const v = e.target.value.trim(); dibaca.delete(v); cek([v], true); e.target.value = ''; } };
 $('simpan').onclick = async () => {
   if (Date.now() > akun.sampai) return keluar();
