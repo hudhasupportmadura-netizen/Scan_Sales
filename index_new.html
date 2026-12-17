@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scan Penjualan</title>
+<style>
+:root{color-scheme:light dark;--bg:#eef1f4;--card:#fff;--ink:#14213d;--mut:#5b6478;--act:#1d4ed8;--ok:#137a4b;--no:#b42318}
+@media(prefers-color-scheme:dark){:root{--bg:#101827;--card:#1b2538;--ink:#eef2f8;--mut:#a7b0c2;--act:#3b6ff0;--ok:#4ccf8f;--no:#ff8a7f}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:480px;margin:auto;padding:16px 16px 100px}h1{font-size:1.35rem;margin:4px 0 14px}
+input,button,.btn{font:inherit;width:100%;padding:13px;border-radius:10px;border:1px solid var(--mut);margin-bottom:10px;background:var(--card);color:var(--ink)}
+button,.btn{display:block;text-align:center;background:var(--act);color:#fff;border:0;font-weight:600}button:disabled{opacity:.45}
+#area{position:relative;aspect-ratio:4/3;margin-bottom:10px;border-radius:14px;overflow:hidden;background:#000}
+video{width:100%;height:100%;object-fit:cover;display:block}
+#kotak{position:absolute;left:5%;right:5%;top:37.5%;height:25%;border:3px solid #fff;border-radius:8px;box-shadow:0 0 0 999px #0008}
+ul{list-style:none;padding:0}li{background:var(--card);padding:10px 12px;border-bottom:1px dashed var(--mut)}
+li b{font-size:1.2rem;font-variant-numeric:tabular-nums}li small{display:block;color:var(--mut)}
+.siap b,.tersimpan b{color:var(--ok)}.sudah b,.tidak_ada b{color:var(--no)}
+#simpan{position:fixed;bottom:12px;left:16px;right:16px;width:auto;max-width:448px;margin:auto;padding:16px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<section id="masuk">
+  <h1>Scan Penjualan</h1>
+  <input id="uid" placeholder="ID Sales" autocapitalize="characters">
+  <input id="pin" type="password" inputmode="numeric" placeholder="PIN">
+  <button id="login">Masuk</button>
+</section>
+<section id="app" hidden>
+  <h1 id="halo"></h1>
+  <div id="area" hidden><video id="video" playsinline muted></video><div id="kotak"></div></div>
+  <button id="kamera">Mulai scan</button>
+  <label class="btn">Foto beberapa nomor sekaligus<input id="foto" type="file" accept="image/*" capture="environment" hidden></label>
+  <input id="manual" inputmode="numeric" placeholder="Ketik nomor lalu tekan Enter">
+  <ul id="daftar"></ul>
+  <button id="simpan" disabled>Simpan</button>
+</section>
+<p id="pesan" role="status"></p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+<script>
+// GANTI dengan URL Web App dari Apps Script (diakhiri /exec)
+const API = 'https://script.google.com/macros/s/AKfycbx9_iIzhezaO4jDJCaJJaN6TcOk6_T3H5QTxzi6ywpvdk13knx2pLKXHHhtv_mis3HZ/exec';
+const $ = id => document.getElementById(id);
+const dibaca = new Set(), items = new Map();
+let akun, stream, sibuk = false, pekerja, bunyi, sebelumnya = [];
+const pesan = t => $('pesan').textContent = t;
+
+async function api(action, codes) {
+  const res = await fetch(API, {method:'POST', body:JSON.stringify({action, codes, ...akun})});
+  const out = await res.json();
+  if (!out.ok) throw new Error(out.error);
+  return out;
+}
+function gambar() {
+  $('daftar').replaceChildren(...[...items.values()].reverse().map(it => {
+    const li = document.createElement('li'), b = document.createElement('b'), s = document.createElement('small');
+    li.className = it.status;
+    b.textContent = it.nomor || it.code;
+    s.textContent = {siap:`Siap disimpan, ${it.jenis}`, tersimpan:'Tersimpan', sudah:`Sudah discan ${it.oleh}, ${it.waktu}`, tidak_ada:'Tidak ada di database'}[it.status];
+    li.append(b, s); return li;
+  }));
+  const n = [...items.values()].filter(i => i.status === 'siap').length;
+  $('simpan').disabled = !n; $('simpan').textContent = n ? `Simpan ${n} produk` : 'Simpan';
+}
+const kunci = it => it.nomor ? it.jenis + it.nomor : it.code;
+function tandaBunyi() {
+  navigator.vibrate?.(80);
+  if (!bunyi) return;
+  const o = bunyi.createOscillator(); o.frequency.value = 1200; o.connect(bunyi.destination); o.start(); o.stop(bunyi.currentTime + .12);
+}
+async function cek(codes, ketik) {
+  const baru = [...new Set(codes.map(c => c.replace(/[\s-]/g, '')))].filter(c => /^\d{10,22}$/.test(c) && !dibaca.has(c));
+  if (!baru.length) return;
+  baru.forEach(c => dibaca.add(c));
+  pesan('Memeriksa ' + baru.join(', '));
+  try {
+    const hasil = (await api('check', baru)).items, asing = [];
+    hasil.forEach(it => {
+      // salah baca kamera tidak dimasukkan ke daftar
+      if (it.status === 'tidak_ada' && !ketik) return asing.push(it.code);
+      if (items.get(kunci(it))?.status !== 'tersimpan') items.set(kunci(it), it);
+    });
+    if (hasil.some(it => it.status === 'siap')) tandaBunyi();
+    pesan(asing.length ? 'Tidak ada di database: ' + asing.join(', ') : ''); gambar();
+  } catch (e) { baru.forEach(c => dibaca.delete(c)); pesan('Gagal cek: ' + e.message); }
+}
+// Ambil nomor HP (08.. / 628..) dari teks hasil OCR, satu baris satu per satu
+function cariNomor(teks) {
+  return teks.split('\n').flatMap(baris => (baris.match(/(?<!\d[ .-]?)(\+?62|0)[ .-]?8(?:[ .-]?\d){7,11}(?![ .-]?\d)/g) || [])
+    .map(n => n.replace(/\D/g, '').replace(/^62/, '0')));
+}
+async function siapkanOcr() {
+  pekerja ||= Tesseract.createWorker('eng').catch(e => { pekerja = null; throw e; });
+  return pekerja;
+}
+async function baca(source, sx, sy, sw, sh, lebar, mode) {
+  const c = document.createElement('canvas'); c.width = lebar; c.height = Math.round(sh * lebar / sw);
+  const g = c.getContext('2d'); g.filter = 'grayscale(1) contrast(1.4)';
+  g.drawImage(source, sx, sy, sw, sh, 0, 0, c.width, c.height);
+  const w = await siapkanOcr();
+  await w.setParameters({tessedit_char_whitelist:'0123456789+-. ', tessedit_pageseg_mode:mode});
+  return cariNomor((await w.recognize(c)).data.text);
+}
+async function putar() {
+  if (!stream) return;
+  const v = $('video'), a = $('area');
+  if (!sibuk && v.videoWidth) {
+    sibuk = true;
+    try {
+      // potong persis bagian video yang ada di dalam kotak
+      const k = Math.max(a.clientWidth / v.videoWidth, a.clientHeight / v.videoHeight);
+      const sw = a.clientWidth / k * .9, sh = a.clientHeight / k * .25;
+      const nomor = await baca(v, (v.videoWidth - sw) / 2, (v.videoHeight - sh) / 2, sw, sh, 1000, '6');
+      // diterima hanya jika terbaca sama dua kali berturut-turut
+      const pasti = nomor.filter(n => sebelumnya.includes(n));
+      sebelumnya = nomor;
+      await cek(pasti);
+    } catch (e) { pesan('Pemindai bermasalah: ' + e.message); }
+    sibuk = false;
+  }
+  setTimeout(putar, 100);
+}
+function matikan() { stream?.getTracks().forEach(t => t.stop()); stream = null; $('area').hidden = true; sebelumnya = []; $('kamera').textContent = 'Mulai scan'; }
+
+$('login').onclick = async () => {
+  akun = {id:$('uid').value.trim(), pin:$('pin').value.trim()};
+  $('login').disabled = true; pesan('Memeriksa...');
+  try { const r = await api('login'); $('halo').textContent = 'Halo, ' + r.nama; $('masuk').hidden = true; $('app').hidden = false; pesan(''); }
+  catch (e) { pesan(e.message); }
+  $('login').disabled = false;
+};
+$('kamera').onclick = async () => {
+  if (stream) return matikan();
+  bunyi ||= new AudioContext();
+  try {
+    pesan('Menyiapkan pembaca angka...'); await siapkanOcr(); pesan('Arahkan nomor ke dalam kotak.');
+    stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment', width:{ideal:1920}, height:{ideal:1080}}});
+    $('video').srcObject = stream; $('area').hidden = false; await $('video').play();
+    $('kamera').textContent = 'Berhenti scan'; putar();
+  } catch (e) { matikan(); pesan('Gagal memulai scan. Izinkan akses kamera dan cek internet.'); }
+};
+$('foto').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  pesan('Membaca foto...');
+  try {
+    const img = await createImageBitmap(f), k = Math.min(1, 2400 / Math.max(img.width, img.height));
+    const teks = await baca(img, 0, 0, img.width, img.height, Math.round(img.width * k), '11');
+    pesan(teks.length ? '' : 'Tidak ada nomor terbaca. Foto lebih dekat dan terang.');
+    teks.forEach(t => dibaca.delete(t)); await cek(teks);
+  } catch (err) { pesan('Foto gagal dibaca: ' + err.message); }
+  e.target.value = '';
+};
+$('manual').onkeydown = e => { if (e.key === 'Enter') { const v = e.target.value.trim(); dibaca.delete(v); cek([v], true); e.target.value = ''; } };
+$('simpan').onclick = async () => {
+  const siap = [...items.values()].filter(i => i.status === 'siap');
+  $('simpan').disabled = true; pesan('Menyimpan...');
+  try {
+    // server menerima maksimal 100 nomor sekali kirim
+    for (let i = 0; i < siap.length; i += 100)
+      (await api('save', siap.slice(i, i + 100).map(x => x.code))).items.forEach(it => items.set(kunci(it), it));
+    pesan('Selesai disimpan.');
+  }
+  catch (e) { pesan('Gagal simpan, coba lagi: ' + e.message); }
+  gambar();
+};
+</script>
+</body>
+</html>
